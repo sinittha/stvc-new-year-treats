@@ -30,7 +30,7 @@ export default function HomePage() {
   const [orderTime, setOrderTime] = useState<string>('');
   const [isOrdered, setIsOrdered] = useState<boolean>(false);
 
-  // คำนวณยอดรวมเรียลไทม์
+  // คำนวณยอดรวมแบบเรียลไทม์
   const totalItems = Object.values(quantities).reduce((sum, q) => sum + q, 0);
   const orderedItems = PRODUCTS.filter((p) => (quantities[p.id] || 0) > 0);
   const subtotal = orderedItems.reduce((sum, p) => sum + p.price * quantities[p.id], 0);
@@ -114,7 +114,7 @@ export default function HomePage() {
         }}
       >
         <div>
-          {/* Header + แถบเมนูนำทาง 3 หน้า */}
+          {/* Header + แถบบอกสถานะขั้นตอน (กดไม่ได้ แต่จะเลื่อนตามปุ่มด้านล่างอัตโนมัติ) */}
           <header
             style={{
               background: 'linear-gradient(180deg, #b91c1c 0%, #991b1b 100%)',
@@ -147,8 +147,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* ปุ่มเมนูสลับหน้า กดง่ายบนมือถือ */}
-            <nav
+            {/* แถบสถานะ 3 ขั้นตอน (แสดงผลอย่างเดียว กดไม่ได้) */}
+            <div
               style={{
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr 1fr',
@@ -156,6 +156,7 @@ export default function HomePage() {
                 backgroundColor: 'rgba(0,0,0,0.25)',
                 padding: '4px',
                 borderRadius: '14px',
+                userSelect: 'none',
               }}
             >
               {[
@@ -163,25 +164,23 @@ export default function HomePage() {
                 { id: 2, label: `2. สรุปยอด (${totalItems})` },
                 { id: 3, label: '3. ยืนยันสำเร็จ' },
               ].map((tab) => (
-                <button
+                <div
                   key={tab.id}
-                  type="button"
-                  onClick={() => setStep(tab.id as 1 | 2 | 3)}
                   style={{
                     backgroundColor: step === tab.id ? '#ffffff' : 'transparent',
                     color: step === tab.id ? '#991b1b' : '#fef3c7',
-                    border: 'none',
                     borderRadius: '10px',
-                    padding: '9px 4px',
+                    padding: '8px 4px',
                     fontSize: '12px',
                     fontWeight: 700,
-                    cursor: 'pointer',
+                    textAlign: 'center',
+                    transition: 'all 0.25s ease',
                   }}
                 >
                   {tab.label}
-                </button>
+                </div>
               ))}
-            </nav>
+            </div>
           </header>
 
           {/* หน้า 1: เลือกสินค้าและกรอกจำนวน (Order Form) */}
@@ -218,7 +217,6 @@ export default function HomePage() {
                 <span style={{ fontSize: '38px' }}>🍰</span>
               </div>
 
-              {/* แถบหัวข้อ + ยอดรวมเรียลไทม์ (แยกซ้ายขวาชัดเจนไม่ติดกัน) */}
               <div
                 style={{
                   display: 'flex',
@@ -244,7 +242,6 @@ export default function HomePage() {
                 </span>
               </div>
 
-              {/* รายการสินค้าทั้ง 5 เมนู */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {PRODUCTS.map((product) => (
                   <ProductItemCard
@@ -256,7 +253,6 @@ export default function HomePage() {
                 ))}
               </div>
 
-              {/* ตัวเลือกวิธีรับสินค้า */}
               <div
                 style={{
                   backgroundColor: '#ffffff',
