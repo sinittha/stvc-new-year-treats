@@ -13,37 +13,98 @@ export default function ProductItemCard({
   onUpdateQuantity,
 }: ProductItemCardProps) {
   return (
-    <div className="flex items-center justify-between bg-white p-3 rounded-2xl shadow-sm border border-red-100">
-      <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-2xl border border-amber-100 shrink-0">
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: '#ffffff',
+        padding: '10px 14px',
+        borderRadius: '18px',
+        boxShadow: '0 2px 8px rgba(153, 27, 27, 0.08)',
+        border: '1px solid #fee2e2',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div
+          style={{
+            width: '50px',
+            height: '50px',
+            borderRadius: '14px',
+            backgroundColor: '#fffbeb',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '28px',
+            border: '1px solid #fef3c7',
+            flexShrink: 0,
+          }}
+        >
           {product.emoji}
         </div>
         <div>
-          <h3 className="font-bold text-gray-800 text-sm">{product.name}</h3>
-          <p className="text-red-700 font-bold text-sm">฿ {product.price}.-</p>
+          <h3 style={{ fontWeight: 700, color: '#1f2937', fontSize: '15px', margin: 0 }}>
+            {product.name}
+          </h3>
+          <p style={{ color: '#b91c1c', fontWeight: 700, fontSize: '14px', margin: '2px 0 0' }}>
+            ฿ {product.price}.-
+          </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 bg-red-50 px-2 py-1.5 rounded-full border border-red-100">
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          backgroundColor: '#fef2f2',
+          padding: '5px 10px',
+          borderRadius: '999px',
+          border: '1px solid #fecaca',
+        }}
+      >
         <button
           type="button"
           onClick={() => onUpdateQuantity(product.id, quantity - 1)}
-          aria-label={`ลดจำนวน ${product.name}`}
-          className="w-7 h-7 rounded-full bg-white text-red-700 font-bold flex items-center justify-center shadow-sm active:scale-95 transition"
+          style={{
+            width: '26px',
+            height: '26px',
+            borderRadius: '50%',
+            backgroundColor: '#ffffff',
+            color: '#b91c1c',
+            fontWeight: 800,
+            border: 'none',
+            cursor: 'pointer',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+          }}
         >
           -
         </button>
-        <input
-          type="number"
-          value={quantity}
-          onChange={(e) => onUpdateQuantity(product.id, Number(e.target.value))}
-          className="w-8 text-center font-bold text-gray-800 bg-transparent text-sm focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-        />
+        <span
+          style={{
+            minWidth: '22px',
+            textAlign: 'center',
+            fontWeight: 700,
+            color: '#1f2937',
+            fontSize: '15px',
+          }}
+        >
+          {quantity}
+        </span>
         <button
           type="button"
           onClick={() => onUpdateQuantity(product.id, quantity + 1)}
-          aria-label={`เพิ่มจำนวน ${product.name}`}
-          className="w-7 h-7 rounded-full bg-white text-red-700 font-bold flex items-center justify-center shadow-sm active:scale-95 transition"
+          style={{
+            width: '26px',
+            height: '26px',
+            borderRadius: '50%',
+            backgroundColor: '#ffffff',
+            color: '#b91c1c',
+            fontWeight: 800,
+            border: 'none',
+            cursor: 'pointer',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+          }}
         >
           +
         </button>

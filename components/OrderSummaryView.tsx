@@ -34,29 +34,71 @@ export default function OrderSummaryView({
   const remainingAmount = netTotal - depositAmount;
 
   return (
-    <div className="p-4 space-y-4">
-      <div className="bg-red-800 text-white py-2.5 px-4 rounded-xl flex items-center justify-between shadow-sm">
+    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      {/* แถบหัวข้อสรุปยอด */}
+      <div
+        style={{
+          backgroundColor: '#991b1b',
+          color: '#ffffff',
+          padding: '10px 16px',
+          borderRadius: '14px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          fontWeight: 700,
+          fontSize: '15px',
+        }}
+      >
         <button
           type="button"
           onClick={onBack}
-          className="text-xs bg-red-900/80 px-2.5 py-1 rounded-lg hover:bg-red-950"
+          style={{
+            backgroundColor: 'rgba(0,0,0,0.2)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '8px',
+            padding: '4px 10px',
+            fontSize: '12px',
+            cursor: 'pointer',
+          }}
         >
           ← แก้ไข
         </button>
-        <span className="font-bold text-sm">📋 สรุปยอดคำสั่งซื้อ</span>
-        <span className="w-10"></span>
+        <span>📋 สรุปยอดคำสั่งซื้อ</span>
+        <span style={{ width: '45px' }}></span>
       </div>
 
-      <div className="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 space-y-2.5">
+      {/* รายการสินค้า */}
+      <div
+        style={{
+          backgroundColor: '#ffffff',
+          borderRadius: '18px',
+          padding: '14px',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+        }}
+      >
         {selectedItems.map((item) => (
-          <div key={item.id} className="flex items-center justify-between text-sm">
-            <div className="flex items-center gap-2">
-              <span className="text-lg">{item.emoji}</span>
-              <span className="text-gray-700 font-medium">{item.name}</span>
+          <div
+            key={item.id}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: '14px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '20px' }}>{item.emoji}</span>
+              <span style={{ fontWeight: 600, color: '#374151' }}>{item.name}</span>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="text-gray-500 text-xs">จำนวน {quantities[item.id]} ชิ้น</span>
-              <span className="font-bold text-gray-800 w-16 text-right">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span style={{ color: '#6b7280', fontSize: '12px' }}>
+                จำนวน {quantities[item.id]} ชิ้น
+              </span>
+              <span style={{ fontWeight: 700, color: '#111827', minWidth: '58px', textAlign: 'right' }}>
                 {item.price * quantities[item.id]} บาท
               </span>
             </div>
@@ -64,68 +106,168 @@ export default function OrderSummaryView({
         ))}
 
         {deliveryMethod === 'delivery' && (
-          <div className="flex justify-between text-xs text-gray-600 pt-2 border-t border-dashed">
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontSize: '13px',
+              color: '#4b5563',
+              paddingTop: '8px',
+              borderTop: '1px dashed #e5e7eb',
+            }}
+          >
             <span>🚚 ค่าจัดส่ง</span>
-            <span className="font-semibold">+50 บาท</span>
+            <span style={{ fontWeight: 600 }}>+50 บาท</span>
           </div>
         )}
 
-        <div className="flex justify-between items-center pt-2 border-t border-gray-100">
-          <span className="font-bold text-gray-800 text-sm">ยอดรวมสินค้า</span>
-          <span className="font-extrabold text-red-700 text-lg">{subtotal} บาท</span>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingTop: '10px',
+            borderTop: '1px solid #f3f4f6',
+          }}
+        >
+          <span style={{ fontWeight: 700, color: '#1f2937', fontSize: '14px' }}>ยอดรวมสินค้า</span>
+          <span style={{ fontWeight: 800, color: '#b91c1c', fontSize: '20px' }}>{subtotal} บาท</span>
         </div>
       </div>
 
-      <div className="bg-red-50/90 rounded-2xl p-3.5 border border-red-100 space-y-2">
-        <div className="font-bold text-red-900 text-sm flex items-center gap-1.5">
-          <span>🎁</span> เงื่อนไขส่วนลด
+      {/* กล่องเงื่อนไขส่วนลด */}
+      <div
+        style={{
+          backgroundColor: '#fef2f2',
+          borderRadius: '18px',
+          padding: '14px',
+          border: '1px solid #fecaca',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+        }}
+      >
+        <div style={{ fontWeight: 700, color: '#7f1d1d', fontSize: '14px' }}>
+          🎁 เงื่อนไขส่วนลด
         </div>
 
-        <div className={`flex justify-between text-xs ${hasQtyDiscount ? 'text-gray-800 font-medium' : 'text-gray-400'}`}>
-          <span>{hasQtyDiscount ? '✅' : '⬜'} สั่งครบ 3 ชิ้น ลด 10%</span>
-          <span className={hasQtyDiscount ? 'text-red-600 font-bold' : ''}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '13px',
+            color: hasQtyDiscount ? '#1f2937' : '#9ca3af',
+          }}
+        >
+          <span>{hasQtyDiscount ? '🔴' : '⚪'} สั่งครบ 3 ชิ้น ลด 10%</span>
+          <span style={{ fontWeight: 700, color: hasQtyDiscount ? '#b91c1c' : '#9ca3af' }}>
             {hasQtyDiscount ? `-${qtyDiscount} บาท` : '0 บาท'}
           </span>
         </div>
 
-        <div className={`flex justify-between text-xs ${hasAmountDiscount ? 'text-gray-800 font-medium' : 'text-gray-400'}`}>
-          <span>{hasAmountDiscount ? '✅' : '⬜'} ยอดสั่งซื้อเกิน 300 บาท ลดเพิ่ม 50 บาท</span>
-          <span className={hasAmountDiscount ? 'text-red-600 font-bold' : ''}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '13px',
+            color: hasAmountDiscount ? '#1f2937' : '#9ca3af',
+          }}
+        >
+          <span>{hasAmountDiscount ? '🔴' : '⚪'} ยอดสั่งซื้อเกิน 300 บาท ลดเพิ่ม 50 บาท</span>
+          <span style={{ fontWeight: 700, color: hasAmountDiscount ? '#b91c1c' : '#9ca3af' }}>
             {hasAmountDiscount ? `-${amountDiscount} บาท` : '0 บาท'}
           </span>
         </div>
 
-        <div className="flex justify-between items-center pt-2 border-t border-red-200/70 text-sm font-bold">
-          <span className="text-gray-800">รวมส่วนลดทั้งหมด</span>
-          <span className="text-red-700">-{totalDiscount} บาท</span>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            paddingTop: '8px',
+            borderTop: '1px solid #fecaca',
+            fontWeight: 700,
+            fontSize: '14px',
+          }}
+        >
+          <span style={{ color: '#1f2937' }}>รวมส่วนลดทั้งหมด</span>
+          <span style={{ color: '#b91c1c' }}>-{totalDiscount} บาท</span>
         </div>
       </div>
 
-      <div className="bg-amber-100/90 border border-amber-200 rounded-2xl p-3.5 text-center shadow-sm">
-        <p className="text-xs font-bold text-amber-900">🪙 ยอดสุทธิหลังหักส่วนลด</p>
-        <p className="text-3xl font-extrabold text-red-700 mt-0.5">{netTotal} บาท</p>
+      {/* ยอดสุทธิหลังหักส่วนลด */}
+      <div
+        style={{
+          background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
+          border: '1px solid #fcd34d',
+          borderRadius: '18px',
+          padding: '12px',
+          textAlign: 'center',
+        }}
+      >
+        <div style={{ fontSize: '13px', fontWeight: 700, color: '#78350f' }}>
+          🪙 ยอดสุทธิหลังหักส่วนลด
+        </div>
+        <div style={{ fontSize: '30px', fontWeight: 800, color: '#b91c1c', marginTop: '2px' }}>
+          {netTotal} บาท ✨
+        </div>
       </div>
 
-      <div className="space-y-2">
-        <div className="bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 flex justify-between items-center text-xs">
-          <span className="text-gray-700 font-medium">💳 ยอดมัดจำ (ชำระทันที 50%)</span>
-          <span className="font-bold text-gray-900 text-sm">{depositAmount} บาท</span>
-        </div>
-        <div className="bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 flex justify-between items-center text-xs">
-          <span className="text-red-900 font-medium flex items-center gap-1.5">
-            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-700 text-white text-[10px]">
-              ✓
-            </span>
-            ยอดคงเหลือ (ชำระวันรับสินค้า)
+      {/* มัดจำและยอดคงเหลือ */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            border: '1px solid #e5e7eb',
+            borderRadius: '14px',
+            padding: '10px 14px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontSize: '13px',
+          }}
+        >
+          <span style={{ color: '#374151', fontWeight: 600 }}>💳 ยอดมัดจำ (ชำระทันที 50%)</span>
+          <span style={{ fontWeight: 700, color: '#111827', fontSize: '14px' }}>
+            {depositAmount} บาท
           </span>
-          <span className="font-bold text-red-700 text-sm">{remainingAmount} บาท</span>
+        </div>
+
+        <div
+          style={{
+            backgroundColor: '#fef2f2',
+            border: '1px solid #fca5a5',
+            borderRadius: '14px',
+            padding: '10px 14px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontSize: '13px',
+          }}
+        >
+          <span style={{ color: '#7f1d1d', fontWeight: 600 }}>
+            ✅ ยอดคงเหลือ (ชำระวันรับสินค้า)
+          </span>
+          <span style={{ fontWeight: 700, color: '#b91c1c', fontSize: '14px' }}>
+            {remainingAmount} บาท
+          </span>
         </div>
       </div>
 
       <button
         type="button"
         onClick={onConfirm}
-        className="w-full bg-red-800 hover:bg-red-900 text-white font-bold py-3.5 rounded-full shadow-md active:scale-98 transition text-sm"
+        style={{
+          width: '100%',
+          background: 'linear-gradient(90deg, #991b1b 0%, #b91c1c 100%)',
+          color: '#ffffff',
+          fontWeight: 700,
+          padding: '14px',
+          borderRadius: '999px',
+          border: 'none',
+          fontSize: '15px',
+          cursor: 'pointer',
+          boxShadow: '0 4px 12px rgba(153, 27, 27, 0.3)',
+        }}
       >
         💳 ยืนยันคำสั่งซื้อ &gt;
       </button>
