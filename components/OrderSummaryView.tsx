@@ -5,6 +5,12 @@ interface OrderSummaryViewProps {
   products: Product[];
   quantities: Record<string, number>;
   deliveryMethod: DeliveryMethod;
+  customerName: string;
+  customerPhone: string;
+  errorMsg: string;
+  onUpdateQuantity: (id: string, newQty: number) => void;
+  onChangeName: (name: string) => void;
+  onChangePhone: (phone: string) => void;
   onBack: () => void;
   onConfirm: () => void;
 }
@@ -13,6 +19,12 @@ export default function OrderSummaryView({
   products,
   quantities,
   deliveryMethod,
+  customerName,
+  customerPhone,
+  errorMsg,
+  onUpdateQuantity,
+  onChangeName,
+  onChangePhone,
   onBack,
   onConfirm,
 }: OrderSummaryViewProps) {
@@ -34,224 +46,200 @@ export default function OrderSummaryView({
   const remainingAmount = netTotal - depositAmount;
 
   return (
-    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-      {/* แถบหัวข้อสรุปยอด */}
+    <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <div
         style={{
           backgroundColor: '#991b1b',
           color: '#ffffff',
-          padding: '10px 16px',
-          borderRadius: '14px',
+          padding: '9px 12px',
+          borderRadius: '12px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           fontWeight: 700,
-          fontSize: '15px',
+          fontSize: '13px',
         }}
       >
         <button
           type="button"
           onClick={onBack}
           style={{
-            backgroundColor: 'rgba(0,0,0,0.2)',
+            backgroundColor: 'rgba(0,0,0,0.25)',
             color: '#fff',
             border: 'none',
             borderRadius: '8px',
-            padding: '4px 10px',
-            fontSize: '12px',
+            padding: '4px 8px',
+            fontSize: '11px',
             cursor: 'pointer',
           }}
         >
-          ← แก้ไข
+          ← แก้ไขเมนู
         </button>
-        <span>📋 สรุปยอดคำสั่งซื้อ</span>
-        <span style={{ width: '45px' }}></span>
+        <span>📋 สรุปยอด & เงื่อนไขส่วนลด</span>
+        <span style={{ color: '#fcd34d', fontSize: '11px' }}>{totalItems} ชิ้น</span>
       </div>
 
-      {/* รายการสินค้า */}
+      {/* รายการและจำนวนที่สั่งซื้อ */}
       <div
         style={{
           backgroundColor: '#ffffff',
-          borderRadius: '18px',
-          padding: '14px',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-        }}
-      >
-        {selectedItems.map((item) => (
-          <div
-            key={item.id}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              fontSize: '14px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '20px' }}>{item.emoji}</span>
-              <span style={{ fontWeight: 600, color: '#374151' }}>{item.name}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <span style={{ color: '#6b7280', fontSize: '12px' }}>
-                จำนวน {quantities[item.id]} ชิ้น
-              </span>
-              <span style={{ fontWeight: 700, color: '#111827', minWidth: '58px', textAlign: 'right' }}>
-                {item.price * quantities[item.id]} บาท
-              </span>
-            </div>
-          </div>
-        ))}
-
-        {deliveryMethod === 'delivery' && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '13px',
-              color: '#4b5563',
-              paddingTop: '8px',
-              borderTop: '1px dashed #e5e7eb',
-            }}
-          >
-            <span>🚚 ค่าจัดส่ง</span>
-            <span style={{ fontWeight: 600 }}>+50 บาท</span>
-          </div>
-        )}
-
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            paddingTop: '10px',
-            borderTop: '1px solid #f3f4f6',
-          }}
-        >
-          <span style={{ fontWeight: 700, color: '#1f2937', fontSize: '14px' }}>ยอดรวมสินค้า</span>
-          <span style={{ fontWeight: 800, color: '#b91c1c', fontSize: '20px' }}>{subtotal} บาท</span>
-        </div>
-      </div>
-
-      {/* กล่องเงื่อนไขส่วนลด */}
-      <div
-        style={{
-          backgroundColor: '#fef2f2',
-          borderRadius: '18px',
-          padding: '14px',
-          border: '1px solid #fecaca',
+          borderRadius: '16px',
+          padding: '12px',
+          border: '1px solid #fee2e2',
           display: 'flex',
           flexDirection: 'column',
           gap: '8px',
         }}
       >
-        <div style={{ fontWeight: 700, color: '#7f1d1d', fontSize: '14px' }}>
-          🎁 เงื่อนไขส่วนลด
+        <div style={{ fontSize: '12px', fontWeight: 700, color: '#7f1d1d' }}>
+          🛍️ จำนวนรายการที่กดสั่งซื้อ
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontSize: '13px',
-            color: hasQtyDiscount ? '#1f2937' : '#9ca3af',
-          }}
-        >
-          <span>{hasQtyDiscount ? '🔴' : '⚪'} สั่งครบ 3 ชิ้น ลด 10%</span>
+        {selectedItems.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '12px', fontSize: '12px', color: '#9ca3af' }}>
+            ยังไม่มีสินค้าที่เลือก กรุณากลับไปเลือกสินค้าในหน้าแรก
+          </div>
+        ) : (
+          selectedItems.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                fontSize: '13px',
+                borderBottom: '1px dashed #f3f4f6',
+                paddingBottom: '6px',
+              }}
+            >
+              <div>
+                <span style={{ fontWeight: 600, color: '#1f2937' }}>
+                  {item.emoji} {item.name}
+                </span>
+                <div style={{ fontSize: '11px', color: '#6b7280' }}>
+                  ฿{item.price} × {quantities[item.id]} ชิ้น
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#fef2f2', padding: '2px 6px', borderRadius: '999px' }}>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateQuantity(item.id, quantities[item.id] - 1)}
+                    style={{ border: 'none', background: '#fff', borderRadius: '50%', width: '20px', height: '20px', color: '#b91c1c', fontWeight: 800, cursor: 'pointer' }}
+                  >
+                    -
+                  </button>
+                  <span style={{ fontWeight: 700, fontSize: '12px', minWidth: '16px', textAlign: 'center' }}>
+                    {quantities[item.id]}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateQuantity(item.id, quantities[item.id] + 1)}
+                    style={{ border: 'none', background: '#fff', borderRadius: '50%', width: '20px', height: '20px', color: '#b91c1c', fontWeight: 800, cursor: 'pointer' }}
+                  >
+                    +
+                  </button>
+                </div>
+                <span style={{ fontWeight: 700, color: '#111827', minWidth: '52px', textAlign: 'right' }}>
+                  {item.price * quantities[item.id]} บ.
+                </span>
+              </div>
+            </div>
+          ))
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#4b5563' }}>
+          <span>🚚 วิธีรับ: {deliveryMethod === 'pickup' ? 'รับที่จุดจำหน่าย' : 'จัดส่งถึงที่'}</span>
+          <span style={{ fontWeight: 700 }}>{shippingFee > 0 ? `+${shippingFee} บาท` : 'ฟรี'}</span>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '4px' }}>
+          <span style={{ fontWeight: 700, fontSize: '13px', color: '#1f2937' }}>ยอดรวมสินค้า</span>
+          <span style={{ fontWeight: 800, fontSize: '17px', color: '#b91c1c' }}>{subtotal} บาท</span>
+        </div>
+      </div>
+
+      {/* เงื่อนไขส่วนลด */}
+      <div
+        style={{
+          backgroundColor: '#fef2f2',
+          borderRadius: '16px',
+          padding: '12px',
+          border: '1px solid #fecaca',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '6px',
+          fontSize: '12px',
+        }}
+      >
+        <div style={{ fontWeight: 700, color: '#7f1d1d' }}>🎁 เงื่อนไขส่วนลด</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', color: hasQtyDiscount ? '#1f2937' : '#9ca3af' }}>
+          <span>{hasQtyDiscount ? '✅' : '⬜'} สั่งครบ 3 ชิ้น ลด 10%</span>
           <span style={{ fontWeight: 700, color: hasQtyDiscount ? '#b91c1c' : '#9ca3af' }}>
             {hasQtyDiscount ? `-${qtyDiscount} บาท` : '0 บาท'}
           </span>
         </div>
-
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontSize: '13px',
-            color: hasAmountDiscount ? '#1f2937' : '#9ca3af',
-          }}
-        >
-          <span>{hasAmountDiscount ? '🔴' : '⚪'} ยอดสั่งซื้อเกิน 300 บาท ลดเพิ่ม 50 บาท</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', color: hasAmountDiscount ? '#1f2937' : '#9ca3af' }}>
+          <span>{hasAmountDiscount ? '✅' : '⬜'} ยอดเกิน 300 บาท ลดเพิ่ม 50 บาท</span>
           <span style={{ fontWeight: 700, color: hasAmountDiscount ? '#b91c1c' : '#9ca3af' }}>
             {hasAmountDiscount ? `-${amountDiscount} บาท` : '0 บาท'}
           </span>
         </div>
-
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            paddingTop: '8px',
-            borderTop: '1px solid #fecaca',
-            fontWeight: 700,
-            fontSize: '14px',
-          }}
-        >
-          <span style={{ color: '#1f2937' }}>รวมส่วนลดทั้งหมด</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #fecaca', paddingTop: '6px', fontWeight: 700 }}>
+          <span>รวมส่วนลดทั้งหมด</span>
           <span style={{ color: '#b91c1c' }}>-{totalDiscount} บาท</span>
         </div>
       </div>
 
-      {/* ยอดสุทธิหลังหักส่วนลด */}
+      {/* ยอดสุทธิ และ ยอดมัดจำ/ยอดคงเหลือ */}
       <div
         style={{
           background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
           border: '1px solid #fcd34d',
-          borderRadius: '18px',
-          padding: '12px',
-          textAlign: 'center',
+          borderRadius: '16px',
+          padding: '10px 12px',
         }}
       >
-        <div style={{ fontSize: '13px', fontWeight: 700, color: '#78350f' }}>
-          🪙 ยอดสุทธิหลังหักส่วนลด
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: '12px', fontWeight: 700, color: '#78350f' }}>🪙 ยอดสุทธิหลังหักส่วนลด</span>
+          <span style={{ fontSize: '22px', fontWeight: 800, color: '#b91c1c' }}>{netTotal} บาท</span>
         </div>
-        <div style={{ fontSize: '30px', fontWeight: 800, color: '#b91c1c', marginTop: '2px' }}>
-          {netTotal} บาท ✨
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '8px', fontSize: '11px' }}>
+          <div style={{ backgroundColor: '#ffffff', padding: '6px 8px', borderRadius: '10px', textAlign: 'center' }}>
+            <div style={{ color: '#4b5563' }}>💳 มัดจำ (50%)</div>
+            <div style={{ fontWeight: 800, color: '#111827', fontSize: '13px' }}>{depositAmount} บาท</div>
+          </div>
+          <div style={{ backgroundColor: '#fef2f2', padding: '6px 8px', borderRadius: '10px', textAlign: 'center', border: '1px solid #fca5a5' }}>
+            <div style={{ color: '#7f1d1d' }}>✅ คงเหลือวันรับ</div>
+            <div style={{ fontWeight: 800, color: '#b91c1c', fontSize: '13px' }}>{remainingAmount} บาท</div>
+          </div>
         </div>
       </div>
 
-      {/* มัดจำและยอดคงเหลือ */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e5e7eb',
-            borderRadius: '14px',
-            padding: '10px 14px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: '13px',
-          }}
-        >
-          <span style={{ color: '#374151', fontWeight: 600 }}>💳 ยอดมัดจำ (ชำระทันที 50%)</span>
-          <span style={{ fontWeight: 700, color: '#111827', fontSize: '14px' }}>
-            {depositAmount} บาท
-          </span>
-        </div>
-
-        <div
-          style={{
-            backgroundColor: '#fef2f2',
-            border: '1px solid #fca5a5',
-            borderRadius: '14px',
-            padding: '10px 14px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: '13px',
-          }}
-        >
-          <span style={{ color: '#7f1d1d', fontWeight: 600 }}>
-            ✅ ยอดคงเหลือ (ชำระวันรับสินค้า)
-          </span>
-          <span style={{ fontWeight: 700, color: '#b91c1c', fontSize: '14px' }}>
-            {remainingAmount} บาท
-          </span>
-        </div>
+      {/* ข้อมูลติดต่อผู้สั่ง */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+        <input
+          type="text"
+          placeholder="ชื่อผู้สั่งซื้อ (ไม่บังคับ)"
+          value={customerName}
+          onChange={(e) => onChangeName(e.target.value)}
+          style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '12px', width: '100%', boxSizing: 'border-box' }}
+        />
+        <input
+          type="tel"
+          placeholder="เบอร์โทรศัพท์"
+          value={customerPhone}
+          onChange={(e) => onChangePhone(e.target.value)}
+          style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '12px', width: '100%', boxSizing: 'border-box' }}
+        />
       </div>
+
+      {errorMsg && (
+        <div style={{ backgroundColor: '#fee2e2', border: '1px solid #f87171', color: '#991b1b', padding: '8px', borderRadius: '10px', fontSize: '11px', fontWeight: 600, textAlign: 'center' }}>
+          {errorMsg}
+        </div>
+      )}
 
       <button
         type="button"
@@ -261,10 +249,10 @@ export default function OrderSummaryView({
           background: 'linear-gradient(90deg, #991b1b 0%, #b91c1c 100%)',
           color: '#ffffff',
           fontWeight: 700,
-          padding: '14px',
+          padding: '13px',
           borderRadius: '999px',
           border: 'none',
-          fontSize: '15px',
+          fontSize: '14px',
           cursor: 'pointer',
           boxShadow: '0 4px 12px rgba(153, 27, 27, 0.3)',
         }}

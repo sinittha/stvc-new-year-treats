@@ -9,7 +9,7 @@ const prompt = Prompt({
 
 export const metadata: Metadata = {
   title: 'STVC New Year Treats | ส่งความสุข ต้อนรับปีใหม่',
-  description: 'ระบบสั่งซื้อเบเกอรี่สุดพิเศษต้อนรับปีใหม่ STVC New Year Treats',
+  description: 'แอปพลิเคชันสั่งซื้อเบเกอรี่สุดพิเศษต้อนรับปีใหม่ STVC New Year Treats',
 };
 
 export default function RootLayout({
@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th">
-      <body className={`${prompt.className} antialiased`}>{children}</body>
+      <body className={prompt.className}>{children}</body>
     </html>
   );
 }
